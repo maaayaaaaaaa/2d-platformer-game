@@ -200,3 +200,13 @@ kbd { color: var(--white); background: #21172e; padding: 1px 4px; border: 1px so
   .overlay-icon { width: 18px; height: 18px; }
   .overlay-card .button { margin: 2px; min-height: 35px; font-size: .8rem; }
 }
+
+/* Keep mobile game controls out of native selection and long-press menus. */
+#touchControls, #touchControls *, #level {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-drag: none;
+  touch-action: none;
+}

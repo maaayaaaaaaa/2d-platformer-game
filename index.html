@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#100d1b">
   <title>Жи надад хайртай муу · Маяагаас</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ff73a9' d='M2 2h4v2h4V2h4v2h2v5h-2v2h-2v2h-2v2H6v-2H4v-2H2V9H0V4h2z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=5">
   <script defer src="config.js?v=2"></script>
-  <script defer src="engine.js"></script>
-  <script defer src="game.js?v=3"></script>
+  <script defer src="engine.js?v=5"></script>
+  <script defer src="game.js?v=5"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -57,7 +57,6 @@
             <button class="button primary" type="submit">Маяад хариултаа илгээх</button>
             <button id="noGift" class="button subtle" type="button" hidden>Авахгүй</button>
           </div>
-          <button id="skipAnswer" class="button subtle" type="button">Илгээхгүй алгасах</button>
           <p id="answerStatus" class="photo-status" role="status"></p>
         </form>
         <button id="next" class="button primary" type="button" hidden>Үргэлжлүүлэх</button>
@@ -68,7 +67,7 @@
           <p class="kicker"><svg class="icon"><use href="#flag"/></svg> ТОГЛООМ</p>
           <div class="game-stats"><span id="attempt" class="stage-count"></span><output id="health" class="health">♥♥♥</output></div>
         </div>
-        <h2 id="platformTitle" tabindex="-1">Сэжигтэй гүүр</h2>
+        <h2 id="platformTitle" tabindex="-1">Гүүр</h2>
         <div class="playfield">
           <canvas id="level" width="320" height="176" aria-label="Тавцан дээгүүр үсэрч ягаан туганд хүрэх тоглоом" aria-describedby="controlsNote"></canvas>
           <div id="gameOverlay" class="game-overlay">

@@ -274,7 +274,6 @@
     let checkpointIndex = -1;
     let jumping = 0;
     let frame = 0;
-    let animation = 0;
     let active = false;
     let lastTime = null;
     let carry = 0;
@@ -342,6 +341,18 @@
       block(ctx, "#f481ac", x + 5, y + 3, 2, 2);
     }
 
+    const tileCache = new Map();
+    function cachedTile(x, y, width, height, seed, unstable, activated) {
+      const key = [width, height, seed, Number(Boolean(unstable)), Number(Boolean(activated))].join(":");
+      let art = tileCache.get(key);
+      if (!art) {
+        art = layer(width, height);
+        tile(art.getContext("2d"), 0, 0, width, height, seed, unstable, activated);
+        tileCache.set(key, art);
+      }
+      ctx.drawImage(art, Math.round(x), Math.round(y));
+    }
+
     function draw(time) {
       const camera = cameraPosition();
       const visualTime = reducedMotion.matches ? 0 : time;
@@ -363,7 +374,7 @@
         if (platform.y + fall >= canvas.height) continue;
         const shake = !platform.instant && age >= 0 && age < life ? [0, -2, 1, 2][age % 4] : 0;
         ctx.globalAlpha = age >= life ? Math.max(.15, 1 - (age - life) * .065) : 1;
-        tile(ctx, x + shake, platform.y + fall + (!platform.instant && age < life && age % 4 === 1 ? 1 : 0), platform.width,
+        cachedTile(x + shake, platform.y + fall + (!platform.instant && age < life && age % 4 === 1 ? 1 : 0), platform.width,
           platform.fragile ? 13 : canvas.height - platform.y, 112 * (platform.index + 1), platform.fragile, age >= 0);
         ctx.globalAlpha = 1;
         if (!platform.instant && age >= 1 && age < 32) {
@@ -377,7 +388,7 @@
         const rect = wallRect(wall);
         const x = wall.x - camera;
         if (!rect || x + wall.width < 0 || x > canvas.width) continue;
-        tile(ctx, x, rect.top, wall.width, rect.bottom - rect.top, 700 + wall.x, rect.falling, false);
+        cachedTile(x, rect.top, wall.width, rect.bottom - rect.top, 700 + wall.x, rect.falling, false);
       }
       for (const spike of spikes) {
         const x = spike.x - camera;
@@ -398,9 +409,14 @@
         block(ctx, "#342038", x + (bump ? 0 : 1), enemy.y - 2, 4, 2);
         block(ctx, "#342038", x + (bump ? 7 : 8), enemy.y - 2, 4, 2);
       }
-      checkpoints.forEach((point, i) => flag(ctx, point.x - camera, point.y, true, checkpointIndex >= i, visualTime));
-      flag(ctx, finish.x - camera, finish.y, false, false, visualTime);
-      pixelHeart(ctx, finish.x + 4 - camera, finish.y - 47 - Math.round(Math.sin(visualTime / 170) * 3), 1);
+      checkpoints.forEach((point, i) => {
+        const x = point.x - camera;
+        if (x >= -25 && x <= canvas.width + 5) flag(ctx, x, point.y, true, checkpointIndex >= i, visualTime);
+      });
+      if (finish.x - camera <= canvas.width + 5 && finish.x - camera >= -25) {
+        flag(ctx, finish.x - camera, finish.y, false, false, visualTime);
+        pixelHeart(ctx, finish.x + 4 - camera, finish.y - 47 - Math.round(Math.sin(visualTime / 170) * 3), 1);
+      }
       for (const letter of letters) {
         const x = letter.x - camera;
         if (x < -25 || x > canvas.width) continue;
@@ -438,7 +454,6 @@
 
     function stop() {
       active = false;
-      cancelAnimationFrame(animation);
       clearControls();
     }
 
@@ -557,13 +572,12 @@
     function tick(time) {
       if (!active) return;
       lastTime ??= time;
-      carry += Math.min(time - lastTime, 50);
+      carry += Math.max(0, Math.min(time - lastTime, 100));
       lastTime = time;
       while (carry >= step && active) {
         carry -= step;
         update();
       }
-      if (active) animation = requestAnimationFrame(tick);
     }
 
     return {
@@ -588,9 +602,9 @@
         lastTime = null;
         carry = 0;
         active = true;
-        animation = requestAnimationFrame(tick);
       },
       stop,
+      tick,
       draw,
       control(name, source, pressed) {
         const sources = controls[name];

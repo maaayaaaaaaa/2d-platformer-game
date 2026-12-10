@@ -152,8 +152,12 @@
       button.append(key, document.createTextNode(text));
       button.addEventListener("click", () => {
         if (answered || busy) return;
-        if (question.custom === index) {
-          customButton = button;
+        if (question.custom !== undefined) {
+          customButton = $("answers").children[question.custom];
+          if (index !== question.custom && button.dataset.result !== "no") {
+            button.dataset.result = "no";
+            setLove(Math.max(0, love - 8));
+          }
           $("writtenAnswer").hidden = false;
           $("writtenText").focus();
           return;
@@ -218,21 +222,12 @@
     }
   });
 
-  $("skipAnswer").addEventListener("click", () => {
-    if (!busy && !answered) advanceWritten();
-  });
-
   $("noGift").addEventListener("click", () => {
     if (!questions[questionIndex].gift || answered || busy) return;
-    if (giftDodges === 3) {
-      questionIndex++;
-      showQuestion();
-      return;
-    }
     const button = $("noGift");
     const travel = Math.max(0, button.parentElement.clientWidth - button.offsetLeft - button.offsetWidth);
     const positions = [[1, 47], [.22, 52], [.76, 1]];
-    const [fraction, y] = positions[giftDodges++];
+    const [fraction, y] = positions[(giftDodges++) % positions.length];
     button.style.transform = "translate(" + Math.round(travel * fraction) + "px, " + y + "px)";
   });
 
@@ -381,24 +376,37 @@
     const control = keyControls.get(event.code);
     if (control) platformer.control(control, event.code, false);
   });
-  window.addEventListener("blur", pauseRun);
+  window.addEventListener("blur", () => {
+    if (document.hidden || !matchMedia("(any-pointer: coarse)").matches) pauseRun();
+  });
   document.addEventListener("visibilitychange", () => { if (document.hidden) pauseRun(); });
+  const touchArea = $("touchControls");
+  for (const type of ["contextmenu", "selectstart", "dragstart"]) {
+    touchArea.addEventListener(type, event => event.preventDefault());
+    level.addEventListener(type, event => event.preventDefault());
+  }
+  // A window-level fallback releases controls even when pointer capture fails.
+  function releasePointer(event) {
+    const button = pointerControls.get(event.pointerId);
+    if (!button) return;
+    pointerControls.delete(event.pointerId);
+    if (![...pointerControls.values()].includes(button)) delete button.dataset.pressed;
+    platformer.control(button.dataset.control, event.pointerId, false);
+  }
+  window.addEventListener("pointerup", releasePointer);
+  window.addEventListener("pointercancel", releasePointer);
   document.querySelectorAll("[data-control]").forEach((button) => {
     const control = button.dataset.control;
     button.addEventListener("pointerdown", (event) => {
       if (!platformer.active || event.button !== 0) return;
       event.preventDefault();
-      button.setPointerCapture(event.pointerId);
+      try { button.setPointerCapture(event.pointerId); } catch {}
       pointerControls.set(event.pointerId, button);
       button.dataset.pressed = "true";
       platformer.control(control, event.pointerId, true);
     });
     for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-      button.addEventListener(type, (event) => {
-        if (!pointerControls.delete(event.pointerId)) return;
-        if (![...pointerControls.values()].includes(button)) delete button.dataset.pressed;
-        platformer.control(control, event.pointerId, false);
-      });
+      button.addEventListener(type, releasePointer);
     }
     button.addEventListener("keydown", (event) => {
       if (!platformer.active || !["Space", "Enter"].includes(event.code)) return;
@@ -592,12 +600,13 @@
   let paintedScreen;
   function animate(time) {
     const platform = screen === "platform";
-    if (platform || paintedScreen !== screen || (!reducedMotion.matches && time - lastDraw >= 35)) {
+    if (platform && platformer.active) platformer.tick(time);
+    if ((platform && platformer.active) || paintedScreen !== screen || time - lastDraw >= 35) {
       animationTime = time;
       const visualTime = reducedMotion.matches ? 0 : time;
       if (screen === "intro") hero(visualTime);
       else if (platform) platformer.draw(time);
-      else stage(visualTime);
+      else if (screen !== "done" && (!reducedMotion.matches || paintedScreen !== screen)) stage(visualTime);
       paintedScreen = screen;
       lastDraw = time;
     }
