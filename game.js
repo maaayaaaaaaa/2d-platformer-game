@@ -75,11 +75,14 @@
     try {
       if (fragment.has("invite")) {
         history.replaceState(history.state, "", location.pathname + location.search);
+        if (sessionStorage.getItem(sessionKey) !== invite) sessionStorage.removeItem(sessionKey + "-next-slot");
         if (invite) sessionStorage.setItem(sessionKey, invite);
         else sessionStorage.removeItem(sessionKey);
       } else {
         invite = sessionStorage.getItem(sessionKey) || "";
       }
+      const storedSlot = Number(sessionStorage.getItem(sessionKey + "-next-slot"));
+      if (invite && Number.isInteger(storedSlot) && storedSlot >= 1 && storedSlot <= maxPhotos + 1) nextSlot = storedSlot;
     } catch {
       // The invitation can still be used in memory.
     }
@@ -279,11 +282,15 @@
     onWin: () => setOverlay("won"),
   });
 
+  function needsRevivePhoto() {
+    return runMode === "dead" && health === 0 && unlockedPhotos < maxPhotos && nextSlot <= maxPhotos;
+  }
+
   function setOverlay(mode) {
     runMode = mode;
     clearPointers();
     $("gameOverlay").hidden = false;
-    const needPhoto = mode === "dead" && health === 0 && unlockedPhotos < maxPhotos && nextSlot <= maxPhotos;
+    const needPhoto = needsRevivePhoto();
     const content = {
       ready: ["Бэлэн үү?", "Тоглох", "flag"],
       dead: ["Пөөх, уначихлаа!", "Дахин амилъя", "heart"],
@@ -293,8 +300,8 @@
     $("overlayTitle").textContent = content[0];
     $("run").textContent = content[1];
     $("overlayIcon").setAttribute("href", "#" + content[2]);
-    $("run").hidden = false;
-    if (needPhoto) $("run").textContent = "Зураггүй үргэлжлүүлэх";
+    $("run").hidden = needPhoto;
+    $("revivePrompt").hidden = !needPhoto;
     $("revivePhoto").hidden = !needPhoto;
     $("reviveStatus").textContent = "";
     updateUploadButtons();
@@ -315,6 +322,7 @@
   }
 
   function startRun(resume = false) {
+    if (needsRevivePhoto()) return;
     if (!resume) {
       if (health === 0) setHealth(1);
       platformer.reset();
@@ -427,7 +435,6 @@
   function updateUploadButtons() {
     $("revivePhoto").disabled = busy;
     $("finalPhoto").disabled = busy;
-    $("skipFinal").disabled = busy;
     $("run").disabled = busy;
   }
 
@@ -498,7 +505,10 @@
       let result = await postPhoto(file, type, slot, uploadId);
       if (result === "uncertain") return result;
       if (final) return result;
-      if (result === "saved" || result === "taken") nextSlot++;
+      if (result === "saved" || result === "taken") {
+        nextSlot++;
+        try { sessionStorage.setItem(sessionKey + "-next-slot", String(nextSlot)); } catch {}
+      }
       if (result !== "taken") return result;
     }
     return "limit";
@@ -516,7 +526,6 @@
 
   $("revivePhoto").addEventListener("click", () => openPicker("reviveFile", "reviveStatus"));
   $("finalPhoto").addEventListener("click", () => openPicker("finalFile", "finalStatus"));
-  $("skipFinal").addEventListener("click", () => { if (!busy && screen === "finale") finish(false); });
 
   async function sendSelected(input, final) {
     const validScreen = final ? screen === "finale" : screen === "platform" && runMode === "dead" && health === 0;
@@ -530,6 +539,7 @@
     try {
       status.textContent = "Зураг илгээж байна…";
       const result = await uploadFile(file, final);
+      if (final && result === "taken") { finish(true); return; }
       if (result === "saved") {
         if (final) { finish(); return; }
         unlockedPhotos++;

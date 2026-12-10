@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="config.js?v=2"></script>
   <script defer src="engine.js"></script>
-  <script defer src="game.js?v=2"></script>
+  <script defer src="game.js?v=3"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -42,6 +42,7 @@
         <div class="hero-copy">
           <h1 id="introTitle"><span>Жи надад</span> <span>хайртай муу</span></h1>
           <p>Зөндөө хайртай жүү</p>
+          <p>Оруулсан зураг, илгээсэн хариулт Маяад хадгалагдана. Хуваалцахыг хүсэхгүй бол тоглоомоо хааж болно.</p>
           <button id="start" class="button primary" type="button"><svg class="icon"><use href="#heart"/></svg> Эхлэх</button>
         </div>
       </section>
@@ -58,7 +59,6 @@
             <button id="noGift" class="button subtle" type="button" hidden>Авахгүй</button>
           </div>
           <button id="skipAnswer" class="button subtle" type="button">Илгээхгүй алгасах</button>
-          <p class="photo-status">Илгээсэн хариултыг Маяа хадгалж, уншина.</p>
           <p id="answerStatus" class="photo-status" role="status"></p>
         </form>
         <button id="next" class="button primary" type="button" hidden>Үргэлжлүүлэх</button>
@@ -79,7 +79,7 @@
               <button id="run" class="button primary" type="button">Тоглох</button>
               <button id="revivePhoto" class="button primary" type="button" hidden><svg class="icon"><use href="#camera"/></svg> Зураг нэмэх · +2 HP</button>
               <input id="reviveFile" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" hidden>
-              <p>Илгээсэн зургийг Маяа хадгалж, харна. Зураггүй үргэлжлүүлж болно.</p>
+              <p id="revivePrompt" hidden>Хөөрхөн зургаа оруулаад 2 авь аваарай</p>
               <p id="reviveStatus" class="photo-status" role="status"></p>
             </div>
           </div>
@@ -105,8 +105,6 @@
         <p>Хөөрхөн зургаа явуулаад сүүлийн 0.1%-ийг дүүрнэ шүү</p>
         <button id="finalPhoto" class="button primary" type="button"><svg class="icon"><use href="#camera"/></svg> Зураг нэмэх</button>
         <input id="finalFile" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" hidden>
-        <button id="skipFinal" class="button subtle" type="button">Зураггүй дуусгах</button>
-        <p>Илгээсэн зургийг Маяа хадгалж, харна.</p>
         <p id="finalStatus" class="photo-status" role="status"></p>
       </section>
 
