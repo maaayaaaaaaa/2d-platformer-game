@@ -42,7 +42,6 @@
         <div class="hero-copy">
           <h1 id="introTitle"><span>Жи надад</span> <span>хайртай муу</span></h1>
           <p>Зөндөө хайртай жүү</p>
-          <p>Оруулсан зураг, илгээсэн хариулт Маяад хадгалагдана. Хуваалцахыг хүсэхгүй бол тоглоомоо хааж болно.</p>
           <button id="start" class="button primary" type="button"><svg class="icon"><use href="#heart"/></svg> Эхлэх</button>
         </div>
       </section>
@@ -55,7 +54,7 @@
           <label id="writtenLabel" for="writtenText">Хариултаа бичих</label>
           <textarea id="writtenText" rows="2" maxlength="400" required></textarea>
           <div class="written-actions">
-            <button class="button primary" type="submit">Хариулах</button>
+            <button class="button primary" type="submit">Маяад хариултаа илгээх</button>
             <button id="noGift" class="button subtle" type="button" hidden>Авахгүй</button>
           </div>
           <button id="skipAnswer" class="button subtle" type="button">Илгээхгүй алгасах</button>
@@ -77,7 +76,7 @@
               <svg class="icon overlay-icon"><use id="overlayIcon" href="#flag"/></svg>
               <h3 id="overlayTitle" tabindex="-1">Гүүр давах уу?</h3>
               <button id="run" class="button primary" type="button">Тоглох</button>
-              <button id="revivePhoto" class="button primary" type="button" hidden><svg class="icon"><use href="#camera"/></svg> Зураг нэмэх · +2 HP</button>
+              <button id="revivePhoto" class="button primary" type="button" hidden><svg class="icon"><use href="#camera"/></svg> Маяад зураг илгээх · +2 HP</button>
               <input id="reviveFile" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" hidden>
               <p id="revivePrompt" hidden>Хөөрхөн зургаа оруулаад 2 авь аваарай</p>
               <p id="reviveStatus" class="photo-status" role="status"></p>
@@ -103,7 +102,7 @@
         <p class="kicker">СҮҮЛЧИЙН 0.1%</p>
         <h2 id="finaleTitle" tabindex="-1">99.9% хүрлээ!</h2>
         <p>Хөөрхөн зургаа явуулаад сүүлийн 0.1%-ийг дүүрнэ шүү</p>
-        <button id="finalPhoto" class="button primary" type="button"><svg class="icon"><use href="#camera"/></svg> Зураг нэмэх</button>
+        <button id="finalPhoto" class="button primary" type="button"><svg class="icon"><use href="#camera"/></svg> Маяад зураг илгээх</button>
         <input id="finalFile" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" hidden>
         <p id="finalStatus" class="photo-status" role="status"></p>
       </section>
