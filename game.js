@@ -152,12 +152,8 @@
       button.append(key, document.createTextNode(text));
       button.addEventListener("click", () => {
         if (answered || busy) return;
-        if (question.custom !== undefined) {
-          customButton = $("answers").children[question.custom];
-          if (index !== question.custom && button.dataset.result !== "no") {
-            button.dataset.result = "no";
-            setLove(Math.max(0, love - 8));
-          }
+        if (question.custom === index) {
+          customButton = button;
           $("writtenAnswer").hidden = false;
           $("writtenText").focus();
           return;
