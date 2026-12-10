@@ -122,6 +122,13 @@
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
   }
 
+  function setWrittenVisible(visible) {
+    $("writtenAnswer").hidden = !visible;
+    $("writtenText").required = visible;
+    $("writtenText").disabled = !visible;
+    if (!visible) $("writtenText").setCustomValidity("");
+  }
+
   function showQuestion() {
     answered = false;
     correct = false;
@@ -132,7 +139,7 @@
     $("questionNumber").textContent = (questionIndex + 1) + " / " + questions.length;
     $("question").textContent = question.text;
     $("next").hidden = true;
-    $("writtenAnswer").hidden = !question.gift;
+    setWrittenVisible(Boolean(question.gift));
     $("writtenText").value = "";
     $("answerStatus").textContent = "";
     $("writtenText").setCustomValidity("");
@@ -154,7 +161,7 @@
         if (answered || busy) return;
         if (question.custom === index) {
           customButton = button;
-          $("writtenAnswer").hidden = false;
+          setWrittenVisible(true);
           $("writtenText").focus();
           return;
         }
@@ -171,7 +178,7 @@
     correct = isCorrect;
     const question = questions[questionIndex];
     const last = questionIndex === questions.length - 1;
-    $("writtenAnswer").hidden = true;
+    setWrittenVisible(false);
     for (const option of $("answers").children) {
       option.setAttribute("aria-disabled", "true");
       if (option !== button) option.tabIndex = -1;
@@ -215,6 +222,7 @@
     } finally {
       busy = false;
       controls.forEach(el => el.disabled = false);
+      $("writtenText").disabled = $("writtenAnswer").hidden;
     }
   });
 
